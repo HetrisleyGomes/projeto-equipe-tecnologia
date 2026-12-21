@@ -40,7 +40,6 @@ Clone do repositório:
 git clone https://github.com/HetrisleyGomes/projeto-equipe-tecnologia.git
 ```
 
-
 Instalando dependências:
 ```bash
 pip install -r requirements.txt

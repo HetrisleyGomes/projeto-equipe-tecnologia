@@ -33,6 +33,17 @@ def index():
     )
 
 
+@main_bp.route("/main")
+def main():
+    repository = RequisicoesRepository(db_connection_handler.get_connection())
+    controller = RequisicaoController(repository)
+    data = controller.get_all_undone()
+    return render_template(
+        "index.html",
+        data=data
+    )
+
+
 @main_bp.route("/registro")
 def registrar():
     return render_template("registrar.html")

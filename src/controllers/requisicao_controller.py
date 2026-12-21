@@ -35,7 +35,13 @@ class RequisicaoController:
     def get_all(self) -> Dict:
         try:
             data = self.__repository.get_all_requisitions()
+            return {"body": data, "status": 200}
+        except Exception as e:
+            return {"body": {"error": e}, "status": 400}
 
+    def get_all_undone(self) -> Dict:
+        try:
+            data = self.__repository.get_all_undone_requisitions()
             return {"body": data, "status": 200}
         except Exception as e:
             return {"body": {"error": e}, "status": 400}
