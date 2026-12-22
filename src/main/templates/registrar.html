@@ -10,6 +10,7 @@
             <select class="form-text" required name="setor" id="setor">
                 <option value="" disabled selected hidden>Identifique de onde você está solicitando</option>
                 <option value="Administração">Administração</option>
+                <option value="Agricultura e Meio Ambiente">Agricultura e Meio Ambiente</option>
                 <option value="Assistência">Assistência</option>
                 <option value="Cultura">Cultura</option>
                 <option value="Educação">Educação</option>
@@ -17,7 +18,6 @@
                 <option value="Habitação">Habitação</option>
                 <option value="Indústria e comércio">Indústria e comércio</option>
                 <option value="Infraestrutura">Infraestrutura</option>
-                <option value="Meio Ambiente">Meio Ambiente</option>
                 <option value="Saúde">Saúde</option>
                 <option value="Segurança">Segurança</option>
                 <option value="Transporte">Transporte</option>
@@ -27,61 +27,16 @@
         <div class="form-group">
             <label for="setor">Solicitante:</label><br>
             <input type="text" name="nome_requisitante" id="nome_requisitante" class="form-text" autocomplete="off" required placeholder="Insira seu nome">
+            <span class="form-warning">
+                Insira seu nome e o prédio em que você trabalha.
+            </span>
         </div>
         <div class="form-group description-box">
             <label for="description">Descrição do problema:</label><br>
             <textarea name="description" id="description"  class="form-text" cols="30" rows="10" required placeholder="Insira uma breve descrição do que está acontecendo"></textarea>
-        </div>
-        <div class="container">
-            <div class="row">
-                <div class="col">
-                    <span class="bolder-text">Prioridade:</span>
-                    <select name="prioridade" id="prioridade" class="form-text lil-form">
-                        <option value="0" selected>0</option>
-                        <option value="1">1</option>
-                    </select>
-                </div>
-                <div class="col">
-                    <div class="form-check">
-                        <label for="concluido" class="bolder-text">Marcar como concluído:</label>
-                        <input class="form-check-input checkbox-css" type="checkbox" id="concluido" name="concluido"  value="True">
-                    </div>
-                </div>
-            </div>
-            <div class="container">
-                <span class="bolder-text">Serviços:</span>
-                  <div class="check-area">
-                    <label class="form-check-label">
-                    <input type="checkbox" name="servicos" value="Cabeamento" class="form-check-input check-item">
-                    Cabeamento
-                    </label>
-
-                    <label class="form-check-label">
-                    <input type="checkbox" name="servicos" value="Câmera" class="form-check-input check-item">
-                    Câmera
-                    </label>
-
-                    <label class="form-check-label">
-                    <input type="checkbox" name="servicos" value="Computador" class="form-check-input check-item">
-                    Computador
-                    </label>
-
-                    <label class="form-check-label">
-                    <input type="checkbox" name="servicos" value="Impressora" class="form-check-input check-item">
-                    Impressora
-                    </label>
-
-                    <label class="form-check-label">
-                    <input type="checkbox" name="servicos" value="Internet" class="form-check-input check-item">
-                    Internet
-                    </label>
-
-                    <label class="form-check-label">
-                    <input type="checkbox" name="servicos" value="Outro" class="form-check-input check-item">
-                    Outro
-                    </label>
-                  </div>
-            </div>
+            <span class="form-warning">
+                Se não houver uma descrição do problema, o chamado poderá demorá mais a ser resolvido.
+            </span>
         </div>
         <div class="form-button">
             <button type="submit" class="btn">Enviar</button>

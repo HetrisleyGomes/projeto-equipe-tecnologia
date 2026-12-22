@@ -43,6 +43,17 @@ class RequisicoesRepository:
         cursor.close()
         return data
 
+    def get_all_undone_requisitions(self) -> List[Tuple]:
+        cursor = self.__conn.cursor()
+        cursor.execute(
+            """
+                SELECT * FROM requisicoes WHERE status NOT IN ('Finalizado');
+            """
+        )
+        data = cursor.fetchall()
+        cursor.close()
+        return data
+
     def get_one_requisition(self, id) -> Dict:
         cursor = self.__conn.cursor()
         cursor.execute(

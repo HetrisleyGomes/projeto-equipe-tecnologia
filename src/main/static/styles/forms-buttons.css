@@ -42,6 +42,9 @@
         resize: none;
     }
 }
+.form-warning {
+    color: #a32a36;
+}
 /* fim do FORMS */
 
 /* ---> BUTTONS <--- */

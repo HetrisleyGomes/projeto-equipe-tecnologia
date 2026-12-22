@@ -40,11 +40,14 @@ Clone do repositório:
 git clone https://github.com/HetrisleyGomes/projeto-equipe-tecnologia.git
 ```
 
+<<<<<<< HEAD
 Crie um ambiente virtual:
 ```bash
 python3 -m venv .venv
 ```
 
+=======
+>>>>>>> main
 Instalando dependências:
 ```bash
 pip install -r requirements.txt

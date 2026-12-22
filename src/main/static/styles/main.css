@@ -19,6 +19,9 @@ header {
     box-shadow: 0 2px 2px #0000004d;
     margin-bottom: 2vh;
 }
+.a-link{
+    display: contents;
+}
 .image-logo {
     height: 120px;
     transition: transform 0.2s ease;
@@ -26,11 +29,11 @@ header {
 .img-container{
     padding: 10px;
     background-color: white;
-    border-radius: 10%;
+    border-radius: 6%;
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 250px;
+    width: 270px;
 }
 .image-logo:hover {
     transform: scale(1.05);

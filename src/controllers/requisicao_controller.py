@@ -54,16 +54,39 @@ class RequisicaoController:
                 else:
                     data_conclusao_formatada = None
                 content = {
-                "id": item[0],
-                "setor": item[1],
-                "description": item[2],
-                "comments": item[3],
-                "priority": item[4],
-                "status": item[5],
-                "data_emissao": data_emissao_formatada,
-                "data_conclusao": data_conclusao_formatada,
-                "nome_requisitante": item[8],
-                "servicos": item[9],
+                    "id": item[0],
+                    "setor": item[1],
+                    "description": item[2],
+                    "comments": item[3],
+                    "priority": item[4],
+                    "status": item[5],
+                    "data_emissao": data_emissao_formatada,
+                    "data_conclusao": data_conclusao_formatada,
+                    "nome_requisitante": item[8],
+                    "servicos": item[9],
+                }
+                data_formatada.append(content)
+            return {"body": data_formatada, "status": 200}
+        except Exception as e:
+            return {"body": {"error": e}, "status": 400}
+
+    def get_all_undone(self) -> Dict:
+        try:
+            data = self.__repository.get_all_undone_requisitions()
+            data_formatada = []
+            for item in data:
+                # Formatar data_emissao (assumindo que sempre existe e é date)
+                data_emissao_formatada = datetime.strptime(str(item[6]), "%Y-%m-%d").strftime("%d-%m-%Y")
+                content = {
+                    "id": item[0],
+                    "setor": item[1],
+                    "description": item[2],
+                    "comments": item[3],
+                    "priority": item[4],
+                    "status": item[5],
+                    "data_emissao": data_emissao_formatada,
+                    "nome_requisitante": item[8],
+                    "servicos": item[9],
                 }
                 data_formatada.append(content)
             return {"body": data_formatada, "status": 200}
@@ -111,16 +134,16 @@ class RequisicaoController:
                 else:
                     data_conclusao_formatada = None
                 content = {
-                "id": item[0],
-                "setor": item[1],
-                "description": item[2],
-                "comments": item[3],
-                "priority": item[4],
-                "status": item[5],
-                "data_emissao": data_emissao_formatada,
-                "data_conclusao": data_conclusao_formatada,
-                "nome_requisitante": item[8],
-                "servicos": item[9],
+                    "id": item[0],
+                    "setor": item[1],
+                    "description": item[2],
+                    "comments": item[3],
+                    "priority": item[4],
+                    "status": item[5],
+                    "data_emissao": data_emissao_formatada,
+                    "data_conclusao": data_conclusao_formatada,
+                    "nome_requisitante": item[8],
+                    "servicos": item[9],
                 }
                 data_formatada.append(content)
             return {"body": data_formatada, "status": 200}
@@ -173,7 +196,6 @@ class RequisicaoController:
                 # Dos últimos três meses
                 query += " AND data_emissao >= NOW() - INTERVAL '3 months'"
 
-            print(query)
             data = self.__repository.get_custom_query(query)
 
             return {"body": data, "status": 200}
