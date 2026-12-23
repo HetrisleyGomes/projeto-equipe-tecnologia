@@ -12,15 +12,13 @@
     font-family: Roboto, Arial, Helvetica, sans-serif;
     cursor: default;
 }
-body {
-    padding: 20px;
-}
 /* ---> HEADER <---*/
 header {
     background-color: var(--main-color);
     border-bottom: var(--dark-color) 1px solid;
     box-shadow: 0 2px 2px #0000004d;
     margin-bottom: 2vh;
+    padding: 20px;
 }
 .a-link{
     display: contents;
