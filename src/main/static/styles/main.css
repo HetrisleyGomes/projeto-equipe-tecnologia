@@ -18,7 +18,7 @@ header {
     border-bottom: var(--dark-color) 1px solid;
     box-shadow: 0 2px 2px #0000004d;
     margin-bottom: 2vh;
-    padding: 20px;
+    padding: 14px;
 }
 .a-link{
     display: contents;

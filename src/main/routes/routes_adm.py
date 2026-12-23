@@ -253,7 +253,7 @@ def edit_salvar_registro(id):
     data = controller.update_infos(id, description, priority, status, data_conclusao, servicos_str, nome_requisitante)
     
     socketio.emit("update")
-    return redirect(url_for("adm_bp.find_registro", id=id))
+    return redirect(url_for("main_bp.find_registro", id=id))
 
 
 @adm_bp.route("/finalizar/<id>", methods=["GET", "POST"])
