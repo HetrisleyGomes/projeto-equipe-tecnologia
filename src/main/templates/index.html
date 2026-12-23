@@ -4,8 +4,8 @@
 <div class="container">
     <div class="row">
         <div class="col last">
-            <a href="/relatorio"><input type="button" class="btn" value="Visualizar registros"></a>
-            <a href="/registro"><input type="button" class="btn" value="Adicionar nova requisição"></a>
+            <a href="/adm/relatorio"><input type="button" class="btn" value="Visualizar registros"></a>
+            <a href="/adm/registro"><input type="button" class="btn" value="Adicionar nova requisição"></a>
         </div>
         <div class="col">
             <div class="effects-area">
@@ -115,7 +115,7 @@
                                 <span class="date-width">${dt['data_emissao']} ${dt['status'] == "Finalizado" ? `| <strong>${dt['data_conclusao']}</strong>` : ''}</span>
                             </div>
                             <div class="action-btns">
-                                <a href="/gerenciar/${dt['id']}"><input type="button" value="Editar" class="btn btn-small"></a>
+                                <a href="/adm/gerenciar/${dt['id']}"><input type="button" value="Editar" class="btn btn-small"></a>
                             </div>
                         </li>
                     `);

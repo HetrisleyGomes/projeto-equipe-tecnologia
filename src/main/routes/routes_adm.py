@@ -270,44 +270,6 @@ def finalizar_registro(id):
     return redirect(url_for("adm_bp.index"))
 
 
-@adm_bp.route("/atualizar_lista", methods=["GET"])
-def atualizar_lista():
-    connection = get_db_connection()
-    if connection is None:
-        return "Erro ao conectar ao banco de dados.", 500
-    
-    repository = RequisicoesRepository(connection)
-    controller = RequisicaoController(repository)
-
-    # Parametros de busca
-    inverter_ordem = request.args.get("inverter_ordem", "false") == "true"
-    mostrar_prioridades = request.args.get("mostrar_prioridades", "false") == "true"
-    mostrar_finalizados = request.args.get("mostrar_finalizados", "false") == "true"
-    termo_busca = request.args.get("q", "").strip()
-
-    # Obter dados do banco, com ou sem busca
-    if termo_busca:
-        data = controller.search(termo_busca)
-    else:
-        data = controller.get_all()
-
-    if len(data["body"]) > 1:
-        # Filtrar dados com base no status
-        filtered_data = [
-            item for item in data["body"] if mostrar_finalizados or item['status'] != "Finalizado"
-        ]
-
-        # Filtrar dados com base na prioridade, ordena com prioridade 1 primeiro
-        if mostrar_prioridades:
-            filtered_data.sort(key=lambda x: 0 if x['priority'] == 1 else 1)
-
-        # Ordenar os dados filtrados
-        sorted_data = filtered_data
-        if inverter_ordem:
-            sorted_data.reverse()
-        return jsonify({"body": sorted_data})
-    return jsonify({"body": data["body"]})
-
 @adm_bp.route("/delete/<id>", methods=["GET", "DELETE"])
 def delete_registro(id):
     print(f"Tentando deletar ID: {id}")

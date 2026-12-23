@@ -96,9 +96,9 @@
     </div>
     <div class="container right-align">
         {% if data['body']['status'] != 'Finalizado' %}
-          <button type="submit" class="btn" onclick="enviarPara(`/finalizar/{{data['body']['id']}}`)">Marcar como concluído</button>
+          <button type="submit" class="btn" onclick="enviarPara(`/adm/finalizar/{{data['body']['id']}}`)">Marcar como concluído</button>
         {% endif %}
-        <button type="submit" class="btn" id="btnRedirect" onclick="enviarPara(`/edicao/salvar/{{data['body']['id']}}`)">Salvar edições</button>
+        <button type="submit" class="btn" id="btnRedirect" onclick="enviarPara(`/adm/edicao/salvar/{{data['body']['id']}}`)">Salvar edições</button>
     </div>
     </form>
 
@@ -160,7 +160,7 @@
                 const id = button.getAttribute('data-id');
 
                 // Define a URL do botão de confirmação
-                btnConfirmar.setAttribute('href', `/delete/${id}`);
+                btnConfirmar.setAttribute('href', `/adm/delete/${id}`);
             });
         });
         function enviarPara(url) {

@@ -3,7 +3,7 @@
 <div class="container">
     <div class="container right-align">
         <button class="btn btn-primary" id="btn-download">Baixar Relatório</button>
-        <a href="/" class="btn">Voltar</a>
+        <a href="/adm" class="btn">Voltar</a>
     </div>
     <form id="filtro-form">
         <div class="form-divs">
@@ -137,7 +137,7 @@
         let tresMeses = document.getElementById("tres_meses").checked;
 
         // Cria a URL com os filtros aplicados
-        let url = '/download?';
+        let url = '/adm/download?';
         if (casosEncerrados) {
             url += 'casos_encerrados=true&';
         }
