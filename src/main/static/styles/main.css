@@ -12,6 +12,9 @@
     font-family: Roboto, Arial, Helvetica, sans-serif;
     cursor: default;
 }
+body {
+    padding: 20px;
+}
 /* ---> HEADER <---*/
 header {
     background-color: var(--main-color);
