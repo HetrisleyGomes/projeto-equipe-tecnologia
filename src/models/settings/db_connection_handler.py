@@ -1,18 +1,22 @@
-import sqlite3
-from sqlite3 import Connection
+import os
+from dotenv import load_dotenv
+import psycopg2
+from psycopg2.extensions import connection as Connection
 
+load_dotenv()
 
 class DbConnectionHandler:
     def __init__(self) -> None:
-        self.__connection_string = "storage.db"
+        self.__connection_string = os.getenv("DATABASE_URL")
         self.__conn = None
 
-    def connect(self) -> None:
-        conn = sqlite3.connect(self.__connection_string, check_same_thread=False)
-        self.__conn = conn
-
-    def get_connection(self) -> Connection:
-        return self.__conn
+        if self.__connection_string:
+            print("DATABASE_URL carregado.")
+        else:
+            print("DATABASE_URL NÃO foi carregado.")
+    
+    def get_connection_string(self) -> str:
+        return self.__connection_string
 
 
 db_connection_handler = DbConnectionHandler()

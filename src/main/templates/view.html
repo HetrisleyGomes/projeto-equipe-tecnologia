@@ -6,7 +6,6 @@
         <span class="title-h2">{{ data['body']['setor'] }}</span>
         <div class="">
             <a href="/" class="btn">Voltar</a>
-            <a href="{{ url_for('main_bp.edit_registro', id=data['body']['id']) }}" class="btn">Editar</a>
         </div>
     </div>
     <hr>
@@ -18,21 +17,40 @@
         <span class="discription">{{ data['body']['description'] }}</span>
     </div>
     <hr>
-    <div class="section container">
+    <div class="section container item-details">
         <div class="row">
             <div class="col">
                 <div class="container date-container">
                     <span class="bolder-text">Data de emissão:</span>
                     <span>{{ data['body']['data_emissao'] }}</span>
+                    {% if data['body']['status'] == 'Finalizado' %}
+                        <div class="container date-container only-on-mobile">
+                            <span class="bolder-text">Data conclusão:</span>
+                            <span id="data_conclusao">{{ data['body']['data_conclusao'] }}</span>
+                        </div>
+                    {% endif %}
                 </div>
-                {% if data['body']['status'] == 'Finalizado' %}
-                <div class="container date-container">
-                    <span class="bolder-text">Data conclusão:</span>
-                    <span id="data_conclusao">{{ data['body']['data_conclusao'] }}</span>
-                </div>
+                
+                {% if data['body']['servicos'] %}
+                    <div class="container date-container">
+                        <span class="bolder-text">Serviços:</span>
+                        <ul class="ul-servico">
+                            {% for servico in data['body']['servicos'].split(',') %}
+                            <li class="li-servico">{{ servico|e }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
                 {% endif %}
+                
             </div>
+            <div class="col vert-line"></div>
             <div class="col">
+                {% if data['body']['status'] == 'Finalizado' %}
+                    <div class="container date-container hide-on-mobile">
+                        <span class="bolder-text">Data conclusão:</span>
+                        <span id="data_conclusao">{{ data['body']['data_conclusao'] }}</span>
+                    </div>
+                {% endif %}
                 <div class="container date-container">
                     <span class="bolder-text">Prioridade:</span>
                     <span id="priority">{{ data['body']['priority'] }}</span>
@@ -58,7 +76,8 @@
             <form class="form" id="comment-form">
                 <textarea name="comment" id="comment" class="form-text" cols="30" rows="3" required placeholder="Digite seu comentário"></textarea>
                 <input type="hidden" id="dados" name="dados" value="{{data['body']['id']}}">
-                <div class="form-button">
+                <div class="form-button button-2">
+                    <input type="text" name="remetente" id="remetente" class="form-text" placeholder="Remetente" autocomplete="off">
                     <button type="submit" class="btn">Comentar</button>
                 </div>
             </form>
@@ -99,6 +118,7 @@
         form.addEventListener('submit', function(event) {
             event.preventDefault();
             var commentTextarea = document.getElementById('comment');
+            var remetente = document.getElementById('remetente');
             var comment = commentTextarea.value.trim();
             var dados = document.getElementById('dados').value;
 
@@ -109,7 +129,7 @@
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ comment: comment, dados: dados })
+                    body: JSON.stringify({ comment: comment, dados: dados, remetente: remetente.value })
                     
                 })
                 .then(function(response) {
@@ -118,6 +138,7 @@
                 .then(function(data) {
                     // Limpar o campo de texto do comentário
                     commentTextarea.value = '';
+                    remetente.value = '';
                 })
                 .catch(function(error) {
                     console.error('Erro ao enviar o comentário:', error);
@@ -127,7 +148,7 @@
     });
 
     // Conecte-se ao servidor SocketIO
-    var socket = io.connect('http://' + document.domain + ':' + location.port);
+    var socket = io.connect('https://registro-suporte-ma.onrender.com');
     console.log(socket)
     // Evento de conexão
     socket.on('connect', function() {
@@ -147,10 +168,10 @@
     function updateRequests(data) {
         var commentsList = document.getElementById('comments-list');
         var newComment = document.createElement('li');
-        newComment.classList.add("comment")
-        newComment.textContent = data.comment;
+        newComment.classList.add("comment");
+        comentario_formated = `[${data.remetente}]: ${data.comment}`;
+        newComment.textContent = comentario_formated;
         commentsList.appendChild(newComment);
-        commentTextarea.value = '';
     }
     function update_editRequests(data) {
         location.reload()

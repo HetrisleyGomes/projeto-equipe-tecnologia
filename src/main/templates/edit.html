@@ -7,11 +7,14 @@
         <span class="title-h2">{{ data['body']['setor'] }}</span>
         
         <div class="right-align">
-            <a href="../ver/{{data['body']['id']}}" class="btn">Voltar</a>
+            <a href="/adm" class="btn">Voltar</a>
         </div>
     </div>
     <hr>
     <div class="section form-group">
+        <span class="bolder-text">Solicitante:</span>
+        <input type="text" class="form-text" name="nome_requisitante" id="nome_requisitante" value="{{ data['body']['nome_requisitante'] }}">
+            <div style="padding-bottom: 2vh;"></div>
         <span class="bolder-text">Descrição:</span>
         <input type="text" class="form-text" name="description" id="description" value="{{ data['body']['description'] }}">
     </div>
@@ -24,12 +27,52 @@
                     <span class="bolder-text">Data de emissão:</span>
                     <span>{{ data['body']['data_emissao'] }}</span>
                 </div>
+            </div>
+            <div class="col">
                 <div class="container date-container">
                     {% if data['body']['status'] == 'Finalizado' %}
                         <span class="bolder-text">Data conclusão:</span>
                         <span>{{ data['body']['data_conclusao'] }}</span>
+                        <input type="hidden" id="dataConclusaoInput" name="data_conclusao" value="{{ data['body']['data_conclusao'] }}">
                     {% endif %}
                 </div>
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col">
+                <span class="bolder-text">Serviços:</span>
+                  <div class="check-area">
+                    <label class="form-check-label">
+                    <input type="checkbox" name="servicos" value="Cabeamento" class="form-check-input check-item" {% if "Cabeamento" in servicos_salvos %}checked{% endif %}>
+                    Cabeamento
+                    </label>
+
+                    <label class="form-check-label">
+                    <input type="checkbox" name="servicos" value="Câmera" class="form-check-input check-item" {% if "Câmera" in servicos_salvos %}checked{% endif %}>
+                    Câmera
+                    </label>
+
+                    <label class="form-check-label">
+                    <input type="checkbox" name="servicos" value="Computador" class="form-check-input check-item" {% if "Computador" in servicos_salvos %}checked{% endif %}>
+                    Computador
+                    </label>
+
+                    <label class="form-check-label">
+                    <input type="checkbox" name="servicos" value="Impressora" class="form-check-input check-item" {% if "Impressora" in servicos_salvos %}checked{% endif %}>
+                    Impressora
+                    </label>
+
+                    <label class="form-check-label">
+                    <input type="checkbox" name="servicos" value="Internet" class="form-check-input check-item" {% if "Internet" in servicos_salvos %}checked{% endif %}>
+                    Internet
+                    </label>
+
+                    <label class="form-check-label">
+                    <input type="checkbox" name="servicos" value="Outro" class="form-check-input check-item" {% if "Outro" in servicos_salvos %}checked{% endif %}>
+                    Outro
+                    </label>
+                  </div>
             </div>
             <div class="col">
                 <div class="container">
@@ -45,7 +88,7 @@
                         <option value="A analisar" {% if data['body']['status'] == "A analisar" %}selected{% endif %}>A analisar</option>
                         <option value="Vizualizado" {% if data['body']['status'] == "Vizualizado" %}selected{% endif %}>Vizualizado</option>
                         <option value="Em Vistoria" {% if data['body']['status'] == "Em Vistoria" %}selected{% endif %}>Em Vistoria</option>
-                        <option value="Finalizado" {% if data['body']['status'] == "Finalizado" %}selected{% endif %}>Finalizado</option>
+                        {% if data['body']['status'] == "Finalizado" %}<option value="Finalizado" {% if data['body']['status'] == "Finalizado" %}selected{% endif %}>Finalizado</option>{% endif %}
                     </select>
                 </div>
             </div>
@@ -53,9 +96,9 @@
     </div>
     <div class="container right-align">
         {% if data['body']['status'] != 'Finalizado' %}
-          <button type="submit" class="btn" onclick="enviarPara(`/finalizar/{{data['body']['id']}}`)">Marcar como concluído</button>
+          <button type="submit" class="btn" onclick="enviarPara(`/adm/finalizar/{{data['body']['id']}}`)">Marcar como concluído</button>
         {% endif %}
-        <button type="submit" class="btn" id="btnRedirect" onclick="enviarPara(`/edicao/salvar/{{data['body']['id']}}`)">Salvar edições</button>
+        <button type="submit" class="btn" id="btnRedirect" onclick="enviarPara(`/adm/edicao/salvar/{{data['body']['id']}}`)">Salvar edições</button>
     </div>
     </form>
 
@@ -117,7 +160,7 @@
                 const id = button.getAttribute('data-id');
 
                 // Define a URL do botão de confirmação
-                btnConfirmar.setAttribute('href', `/delete/${id}`);
+                btnConfirmar.setAttribute('href', `/adm/delete/${id}`);
             });
         });
         function enviarPara(url) {

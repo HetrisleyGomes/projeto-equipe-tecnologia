@@ -1,5 +1,6 @@
 from typing import Tuple, Dict, List
-from sqlite3 import Connection
+from psycopg2.extensions import connection as Connection
+#from sqlite3 import Connection
 import json
 
 
@@ -12,9 +13,9 @@ class RequisicoesRepository:
         cursor.execute(
             """
                 INSERT INTO requisicoes
-                (id, setor, description, priority, status, data_emissao, nome_requisitante)
+                (id, setor, description, priority, status, data_emissao, data_conclusao, nome_requisitante, servicos)
                 VALUES
-                (?, ?, ?, ?, ?, ?, ?)
+                (%s,%s,%s,%s,%s,%s,%s,%s,%s)
             """,
             (
                 requisition_infos["id"],
@@ -23,7 +24,9 @@ class RequisicoesRepository:
                 requisition_infos["priority"],
                 requisition_infos["status"],
                 requisition_infos["data_emissao"],
+                requisition_infos["data_conclusao"],
                 requisition_infos["nome_requisitante"],
+                requisition_infos["servicos"],
             ),
         )
         self.__conn.commit()
@@ -55,19 +58,33 @@ class RequisicoesRepository:
         cursor = self.__conn.cursor()
         cursor.execute(
             """
-                SELECT * FROM requisicoes WHERE id = ?
+                SELECT * FROM requisicoes WHERE id = %s
             """,
             (id,),
         )
         data = cursor.fetchone()
         cursor.close()
         return data
+    
+    def search(self, term):
+        cursor = self.__conn.cursor()
+        query = """
+        SELECT * FROM requisicoes 
+        WHERE unaccent(LOWER(nome_requisitante)) LIKE unaccent(LOWER(%s))
+            OR unaccent(LOWER(setor)) LIKE unaccent(LOWER(%s))
+            OR unaccent(LOWER(description)) LIKE unaccent(LOWER(%s))
+        ORDER BY data_emissao DESC
+        """
+        like_term = f"%{term}%"
+        cursor.execute(query, (like_term, like_term, like_term))
+        results = cursor.fetchall()
+        return results
 
     def set_comments_requisition(self, id, comment) -> List:
         cursor = self.__conn.cursor()
 
         # Recuperar a lista de comentários existente
-        cursor.execute("SELECT comments FROM requisicoes WHERE id = ?", (id,))
+        cursor.execute("SELECT comments FROM requisicoes WHERE id = %s", (id,))
         result = cursor.fetchone()
         if result:
             comentarios_json = result[0]
@@ -93,22 +110,25 @@ class RequisicoesRepository:
 
         # Atualizar o registro com os comentários modificados
         cursor.execute(
-            "UPDATE requisicoes SET comments = ? WHERE id = ?", (comentarios_json, id)
+            "UPDATE requisicoes SET comments = %s WHERE id = %s", (comentarios_json, id)
         )
 
         self.__conn.commit()
         cursor.close()
         return comentarios
 
-    def edit_requisition(self, id, description, propriety, status) -> None:
+    def edit_requisition(self, id, description, propriety, status, data_conclusao, servicos, nome_requisitante) -> None:
         cursor = self.__conn.cursor()
 
         cursor.execute(
-            "UPDATE requisicoes SET description = ?, priority = ?, status = ? WHERE id = ?",
+            "UPDATE requisicoes SET description = %s, priority = %s, status = %s, data_conclusao = %s, servicos = %s, nome_requisitante = %s WHERE id = %s",
             (   
                 description,
                 propriety,
                 status,
+                data_conclusao,
+                servicos,
+                nome_requisitante,
                 id,
             ),
         )
@@ -118,15 +138,15 @@ class RequisicoesRepository:
 
     def finalizar_requisition(self, id, data_atual) -> None:
         cursor = self.__conn.cursor()
-
+        
         cursor.execute(
-            'UPDATE requisicoes SET data_conclusao = ?, priority = 0, status = "Finalizado" WHERE id = ?',
+            'UPDATE requisicoes SET data_conclusao = %s, status = %s WHERE id = %s',
             (
                 data_atual,
+                "Finalizado",
                 id,
             ),
         )
-
         self.__conn.commit()
         cursor.close()
 
@@ -141,7 +161,7 @@ class RequisicoesRepository:
         cursor = self.__conn.cursor()
 
         cursor.execute(
-            "DELETE FROM requisicoes WHERE id = ?",
+            "DELETE FROM requisicoes WHERE id = %s",
             (id,)
         )
 

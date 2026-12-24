@@ -3,27 +3,49 @@
 <div class="container">
     <div class="container right-align">
         <button class="btn btn-primary" id="btn-download">Baixar Relatório</button>
-        <a href="/" class="btn">Voltar</a>
+        <a href="/adm" class="btn">Voltar</a>
     </div>
     <form id="filtro-form">
-        <div class="effects-area">
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="radio" name="radio-casos" id="casos_encerrados">
-                <label class="label-switch" for="casos_encerrados">
-                    Visualizar apenas casos encerrados
+        <div class="form-divs">
+            <div class="form-check d-flex">
+                <div class="form-switch">
+                    <input class="form-check-input" type="radio" name="radio-casos" id="casos_encerrados">
+                    <label class="label-switch" for="casos_encerrados">
+                        Visualizar apenas casos encerrados
+                    </label>
+                </div>
+                <div class="form-switch">
+                    <input class="form-check-input" type="radio" name="radio-casos" id="casos_abertos">
+                    <label class="label-switch" for="casos_abertos">
+                    Visualizar apenas casos abertos
                 </label>
+                </div>
+                <div class="form-switch">
+                    <input class="form-check-input" type="radio" name="radio-casos" id="casos_todos" checked>
+                    <label class="label-switch" for="casos_todos">
+                        Visualizar todos
+                    </label>
+                </div>
             </div>
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="radio" name="radio-casos" id="casos_abertos">
-                <label class="label-switch" for="casos_abertos">
-                Visualizar apenas casos abertos
-            </label>
-            </div>
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" id="desse_mes">
-                <label class="label-switch" for="desse_mes">
-                    Visualizar apenas desse mês
-                </label>
+            <div class="form-check  d-flex">
+                <div class="form-switch">
+                    <input class="form-check-input" type="radio" name="radio-time" id="desse_mes">
+                    <label class="label-switch" for="desse_mes">
+                        Visualizar apenas desse mês
+                    </label>
+                </div>
+                <div class="form-switch">
+                    <input class="form-check-input" type="radio" name="radio-time" id="tres_meses" checked>
+                    <label class="label-switch" for="tres_meses">
+                        Visualizar dos últimos três meses
+                    </label>
+                </div>
+                <div class="form-switch">
+                    <input class="form-check-input" type="radio" name="radio-time" id="todos">
+                    <label class="label-switch" for="todos">
+                        Visualizar todos
+                    </label>
+                </div>
             </div>
         </div>
     </form>
@@ -44,14 +66,14 @@
             </thead>
             <tbody id="tabela-corpo">
             {% for dt in data['body'] %}
-                <tr data-status="{{ dt[5] }}" data-finalizacao="{{ dt[7] }}" data-emissao="{{ dt[6] }}">
-                    <td>{{ dt[1] }}</td>
-                    <td>{{ dt[2] }}</td>
-                    <td>{{ dt[4] }}</td>
-                    <td>{{ dt[5] }}</td>
-                    <td>{{ dt[6] }}</td>
-                    <td>{{ dt[7] }}</td>
-                    <td>{{ dt[8] }}</td>
+                <tr data-status="{{ dt['status'] }}" data-finalizacao="{{ dt['data_conclusao'] }}" data-emissao="{{ dt['data_emissao'] }}">
+                    <td>{{ dt['setor'] }}</td>
+                    <td>{{ dt['description'] }}</td>
+                    <td>{{ dt['priority'] }}</td>
+                    <td>{{ dt['status'] }}</td>
+                    <td>{{ dt['data_emissao'] }}</td>
+                    <td>{{ dt['data_conclusao'] }}</td>
+                    <td>{{ dt['nome_requisitante'] }}</td>
                 </tr>
             {% endfor %}
             </tbody>
@@ -112,9 +134,10 @@
         let casosEncerrados = document.getElementById("casos_encerrados").checked;
         let casosAbertos = document.getElementById("casos_abertos").checked;
         let desseMes = document.getElementById("desse_mes").checked;
+        let tresMeses = document.getElementById("tres_meses").checked;
 
         // Cria a URL com os filtros aplicados
-        let url = '/download?';
+        let url = '/adm/download?';
         if (casosEncerrados) {
             url += 'casos_encerrados=true&';
         }
@@ -123,6 +146,9 @@
         }
         if (desseMes) {
             url += 'desse_mes=true&';
+        }
+        if (tresMeses){
+            url += 'tres_meses=true';
         }
         
         // Remove o último "&" caso exista

@@ -1,7 +1,7 @@
-from flask import render_template, url_for, request, redirect, Blueprint, jsonify, send_file
+from flask import render_template, url_for, request, redirect, Blueprint, jsonify, send_file, g
+from pathlib import Path
 import json
-import csv
-from io import StringIO, BytesIO
+import psycopg2
 
 from src.models.repositories.requisicoes_repository import RequisicoesRepository
 from src.controllers.requisicao_controller import RequisicaoController
@@ -9,37 +9,47 @@ from src.controllers.requisicao_controller import RequisicaoController
 from src.models.settings.db_connection_handler import db_connection_handler
 from src.main.server.server import (
     socketio,
+    app
 )  # Importa socketio do módulo de configuração
 
-main_bp = Blueprint("main_bp", __name__, template_folder="templates")
+base_dir = Path(__file__).resolve().parent
+main_bp = Blueprint("main_bp", __name__, template_folder=str(base_dir / "templates"))
 
 inverter_ordem = False
 mostrar_prioridades = True
 mostrar_finalizados = False
 
+# Função para conectar ao banco de dados
+def get_db_connection():
+    if 'db_conn' not in g:
+        try:
+            conn_string = db_connection_handler.get_connection_string()
+            g.db_conn = psycopg2.connect(conn_string)
+            print("Conexão ao banco PostgreSQL estabelecida para a requisição.")
+        except Exception as e:
+            print(f"Erro ao conectar no banco: {e}")
+            g.db_conn = None
+    return g.db_conn
+
+# Função para fechar a conexão no final de cada requisição
+@app.teardown_appcontext
+def close_db_connection(e=None):
+    db_conn = g.pop('db_conn', None)
+    if db_conn is not None:
+        db_conn.close()
+        print("Conexão com o banco fechada.")
 
 @main_bp.route("/")
 @main_bp.route("/index")
 def index():
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
-    controller = RequisicaoController(repository)
-    data = controller.get_all()
-    return render_template(
-        "index.html",
-        data=data,
-        inverter_ordem=inverter_ordem,
-        mostrar_prioridades=mostrar_prioridades,
-        mostrar_finalizados=mostrar_finalizados,
-    )
-
-
-@main_bp.route("/main")
-def main():
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
+    connection = get_db_connection()
+    if connection is None:
+        return "Erro ao conectar ao banco de dados.", 500
+    repository = RequisicoesRepository(connection)
     controller = RequisicaoController(repository)
     data = controller.get_all_undone()
     return render_template(
-        "index.html",
+        "requisicoes_view_global.html",
         data=data
     )
 
@@ -48,20 +58,36 @@ def main():
 def registrar():
     return render_template("registrar.html")
 
-
 @main_bp.route("/registro/salvar", methods=["POST"])
 def salvar_registro():
+    # Obtém os dados via POST
     setor = request.form.get("setor")
     description = request.form.get("description")
     nome_requisitante = request.form.get("nome_requisitante")
     prioridade = request.form.get("prioridade")
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
+    concluido = request.form.get("concluido")
+    servicos = request.form.getlist("servicos")
+    
+    if concluido == "True":
+        concluido = True
+    else:
+        concluido = False
+
+    servicos_str = ",".join(servicos)
+
+    connection = get_db_connection()
+    if connection is None:
+       return "Erro ao conectar ao banco de dados.", 500
+
+    repository = RequisicoesRepository(connection)
     controller = RequisicaoController(repository)
     body = {
-        "setor": setor,
-        "description": description,
-        "nome_requisitante": nome_requisitante,
-        "prioridade": prioridade,
+       "setor": setor,
+       "description": description,
+       "nome_requisitante": nome_requisitante,
+       "prioridade": prioridade,
+       "data_conclusao": concluido,
+       "servicos": servicos_str
     }
     data = controller.create(body)
     socketio.emit("update")
@@ -70,7 +96,11 @@ def salvar_registro():
 
 @main_bp.route("/ver/<id>")
 def find_registro(id):
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
+    connection = get_db_connection()
+    if connection is None:
+        return "Erro ao conectar ao banco de dados.", 500
+    
+    repository = RequisicoesRepository(connection)
     controller = RequisicaoController(repository)
 
     data = controller.get_one(id)
@@ -90,146 +120,61 @@ def adicionar_comentario():
 
     # Extrai o comentário e dados adicionais
     comment = data.get("comment")
+    remetente = data.get("remetente")
     id = data.get("dados")
 
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
+    # Se não houver um remetente ele adiciona 'guess'
+    if remetente == '':
+        remetente = 'guess'
+
+    # Formata a mensagem com o nome do remetente
+    comentario_formated = f'[{remetente}]: {comment}'
+
+    connection = get_db_connection()
+    if connection is None:
+        return "Erro ao conectar ao banco de dados.", 500
+    
+    repository = RequisicoesRepository(connection)
     controller = RequisicaoController(repository)
-    response_data = controller.update_comments(id, comment)
-    socket_data = {"comment": comment}
+    response_data = controller.update_comments(id, comentario_formated)
+    socket_data = {"comment": comment, "remetente": remetente}
     socketio.emit("update", socket_data)
-    return jsonify({"comment": comment})
-
-@main_bp.route("/relatorio")
-def relatorio():
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
-    controller = RequisicaoController(repository)
-    data = controller.get_all()
-    return render_template(
-        "relatorio.html",
-        data=data
-    )
-
-@main_bp.route('/download', methods=['GET'])
-def download():
-    # Aqui você pode aplicar os mesmos filtros da consulta que você aplicou na rota principal
-    casos_encerrados = request.args.get('casos_encerrados', 'false') == 'true'
-    casos_abertos = request.args.get('casos_abertos', 'false') == 'true'
-    desse_mes = request.args.get('desse_mes', 'false') == 'true'
-
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
-    controller = RequisicaoController(repository)
-
-    query_args = [0, 0, 0]
-    if casos_encerrados:
-        query_args[0] = 1
-    if casos_abertos:
-        query_args[1] = 1
-    if desse_mes:
-        query_args[2] = 1
-
-    dados = controller.get_by_query(query_args)
-
-    # Gerar CSV
-    csv_buffer = StringIO()
-    writer = csv.writer(csv_buffer)
-    writer.writerow(['Nome', 'Descrição', 'Comentários', 'Prioridade', 'Status', 'Data de Emissão', 'Data de Finalização', 'Requerente'])
-
-    for row in dados['body']:
-        writer.writerow([row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8]])
-    
-    mem = BytesIO()
-    mem.write(csv_buffer.getvalue().encode('utf-8'))
-    mem.seek(0)
-
-    return send_file(mem, as_attachment=True, download_name='relatorio_requisicoes.csv', mimetype='text/csv')
-
-
-@main_bp.route("/gerenciar/<id>")
-def edit_registro(id):
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
-    controller = RequisicaoController(repository)
-
-    data = controller.get_one(id)
-    comentarios = []
-    try:
-        comentarios = json.loads(data["body"]["comments"])
-    except Exception as e:
-        print(e)
-
-    return render_template("edit.html", data=data, comentarios=comentarios)
-
-
-@main_bp.route("/edicao/salvar/<id>", methods=["POST"])
-def edit_salvar_registro(id):
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
-    controller = RequisicaoController(repository)
-
-    description = request.form.get("description")
-    priority = request.form.get("priority")
-    status = request.form.get("status")
-
-    if priority == "1":
-        if status == "A analisar":
-            status = "Vizualizado"
-
-    data = controller.update_infos(id, description, priority, status)
-
-
-    if status == "Finalizado":
-        return redirect(url_for("main_bp.finalizar_registro", id=id))
-    
-    socketio.emit("update")
-    return redirect(url_for("main_bp.find_registro", id=id))
-
-
-@main_bp.route("/finalizar/<id>", methods=["GET", "POST"])
-def finalizar_registro(id):
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
-    controller = RequisicaoController(repository)
-
-    data = controller.finalizar(id)
-    socketio.emit("update")
-    return redirect(url_for("main_bp.index"))
-
+    return jsonify({"comment": comment, "remetente": remetente})
 
 @main_bp.route("/atualizar_lista", methods=["GET"])
 def atualizar_lista():
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
+    connection = get_db_connection()
+    if connection is None:
+        return "Erro ao conectar ao banco de dados.", 500
+    
+    repository = RequisicoesRepository(connection)
     controller = RequisicaoController(repository)
-    data = controller.get_all()
 
+    # Parametros de busca
     inverter_ordem = request.args.get("inverter_ordem", "false") == "true"
     mostrar_prioridades = request.args.get("mostrar_prioridades", "false") == "true"
     mostrar_finalizados = request.args.get("mostrar_finalizados", "false") == "true"
+    termo_busca = request.args.get("q", "").strip()
 
-    # Filtrar dados com base no status
-    filtered_data = [
-        item for item in data["body"] if mostrar_finalizados or item[5] != "Finalizado"
-    ]
+    # Obter dados do banco, com ou sem busca
+    if termo_busca:
+        data = controller.search(termo_busca)
+    else:
+        data = controller.get_all()
 
-    # Filtrar dados com base na prioridade, ordena com prioridade 1 primeiro
-    if mostrar_prioridades:
-        filtered_data.sort(key=lambda x: 0 if x[4] == 1 else 1)
+    if len(data["body"]) > 1:
+        # Filtrar dados com base no status
+        filtered_data = [
+            item for item in data["body"] if mostrar_finalizados or item['status'] != "Finalizado"
+        ]
 
-    # Ordenar os dados filtrados
-    sorted_data = filtered_data
-    if inverter_ordem:
-        sorted_data.reverse()
+        # Filtrar dados com base na prioridade, ordena com prioridade 1 primeiro
+        if mostrar_prioridades:
+            filtered_data.sort(key=lambda x: 0 if x['priority'] == 1 else 1)
 
-    return jsonify({"body": sorted_data})
-
-@main_bp.route("/delete/<id>", methods=["GET"])
-def delete_registro(id):
-    print(f"Tentando deletar ID: {id}")
-    repository = RequisicoesRepository(db_connection_handler.get_connection())
-    controller = RequisicaoController(repository)
-    controller.delete_by_id(id)
-    socketio.emit("update")
-    return redirect(url_for("main_bp.index"))
-
-@main_bp.route("/update_request/<int:request_id>", methods=["POST"])
-def update_request(request_id):
-    # Código para atualizar a requisição no banco de dados
-    data = {"request_id": request_id, "new_data": "updated"}
-    socketio.emit("update", data)
-    return "Update successful"
+        # Ordenar os dados filtrados
+        sorted_data = filtered_data
+        if inverter_ordem:
+            sorted_data.reverse()
+        return jsonify({"body": sorted_data})
+    return jsonify({"body": data["body"]})

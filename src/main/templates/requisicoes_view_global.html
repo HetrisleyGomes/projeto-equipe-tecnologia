@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+
+<div class="container">
+    <div class="row">
+        <div class="col last">
+            <a href="/registro"><input type="button" class="btn" value="Adicionar nova requisição"></a>
+        </div>
+    </div>
+    <div class="container">
+        <input type="text" id="busca" class="form-control" placeholder="Buscar por nome, setor ou descrição...">
+    </div>
+</div>
+<div class="container">
+    <div class="box">
+        {% if data['status'] == 200 %}
+        <ol class="lista-requisicoes">
+            {% for dt in data['body'] %}
+            <li class="item-list-req ${dt['status'] == 'Finalizado' ? `item-finalizado` : ''} ${dt['priority'] == 1 ? 'prioridade': ''}">
+                <div class="item-list">
+                    <span class="setor-req">{{ dt['setor'] }} - {{ dt['nome_requisitante'] }}</span>
+                    <span class="hide-on-mobile">{{ dt['description'] }}</span>
+                    <span class="date-width">{{ dt['data_emissao'] }} </span>
+                </div>
+                <div class="action-btns">
+                    <a href="/ver/{{dt['id']}}"><input type="button" value="Ver detalhes" class="btn btn-small"></a>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    var socket = io.connect('https://registro-suporte-ma.onrender.com');
+    socket.on('update', function() {
+        updateRequests()
+    });
+    function updateRequests() {
+        location.reload()
+    }
+</script>
+{% endblock %}
